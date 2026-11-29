@@ -1,4 +1,5 @@
 import { Schema, model } from "mongoose";
+
 const UserSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },
@@ -7,4 +8,5 @@ const UserSchema = new Schema(
   },
   { timestamps: true },
 );
+
 export const UserModel = model("User", UserSchema);

@@ -14,5 +14,7 @@ const ExpenseSchema = new Schema(
   },
   { timestamps: true },
 );
+
 ExpenseSchema.index({ user: 1, date: -1 });
+
 export const ExpenseModel = model("Expense", ExpenseSchema);

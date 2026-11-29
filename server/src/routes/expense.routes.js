@@ -3,13 +3,11 @@ import mongoose from "mongoose";
 import { ExpenseModel } from "../models/Expense.js";
 import { RequireAuth } from "../middleware/requireauth.js";
 import { validate } from "../middleware/validate.js";
-import {
-  CreateExpenseSchema,
-  UpdateExpenseSchema,
-  ListExpensesQuerySchema,
-} from "../schemas/expense.schema.js";
+import { CreateExpenseSchema, UpdateExpenseSchema, ListExpensesQuerySchema } from "../schemas/expense.schema.js";
+
 export const ExpenseRouter = Router();
 ExpenseRouter.use(RequireAuth);
+
 function toDTO(e) {
   return {
     id: e.id,
@@ -19,10 +17,12 @@ function toDTO(e) {
     date: e.date,
   };
 }
+
 ExpenseRouter.post("/", validate(CreateExpenseSchema), async (req, res) => {
   const expense = await ExpenseModel.create({ ...req.body, user: req.UserId });
   res.status(201).json(toDTO(expense));
 });
+
 ExpenseRouter.get("/", async (req, res) => {
   const parsed = ListExpensesQuerySchema.safeParse(req.query);
   if (!parsed.success) {
@@ -45,10 +45,12 @@ ExpenseRouter.get("/", async (req, res) => {
   const expenses = await ExpenseModel.find(filter).sort({ date: -1 }).limit(100);
   res.json(expenses.map(toDTO));
 });
+
 ExpenseRouter.get("/categories", async (req, res) => {
   const categories = await ExpenseModel.distinct("category", { user: req.UserId });
   res.json(categories.sort());
 });
+
 ExpenseRouter.get("/:id", async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(404).json({ message: "Expense not found" });
@@ -61,6 +63,7 @@ ExpenseRouter.get("/:id", async (req, res) => {
   }
   res.json(toDTO(expense));
 });
+
 ExpenseRouter.patch("/:id", validate(UpdateExpenseSchema), async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(404).json({ message: "Expense not found" });
@@ -77,6 +80,7 @@ ExpenseRouter.patch("/:id", validate(UpdateExpenseSchema), async (req, res) => {
   }
   res.json(toDTO(expense));
 });
+
 ExpenseRouter.delete("/:id", async (req, res) => {
   if (!mongoose.isValidObjectId(req.params.id)) {
     res.status(404).json({ message: "Expense not found" });

@@ -3,11 +3,7 @@ import mongoose from "mongoose";
 import { IncomeModel } from "../models/Income.js";
 import { RequireAuth } from "../middleware/requireauth.js";
 import { validate } from "../middleware/validate.js";
-import {
-  CreateIncomeSchema,
-  UpdateIncomeSchema,
-  ListIncomeQuerySchema,
-} from "../schemas/income.schema.js";
+import { CreateIncomeSchema, UpdateIncomeSchema, ListIncomeQuerySchema } from "../schemas/income.schema.js";
 
 export const IncomeRouter = Router();
 IncomeRouter.use(RequireAuth);

@@ -6,13 +6,8 @@ import { RegisterSchema, LoginSchema, RefreshSchema } from "../schemas/auth.sche
 import { RefreshTokenModel } from "../models/RefreshToken.js";
 import { RequireAuth } from "../middleware/requireauth.js";
 import { AuthLimiter } from "../middleware/RateLimit.js";
-import {
-  SignAccessToken,
-  SignRefreshToken,
-  VerifyRefreshToken,
-  HashToken,
-  REFRESH_TTL_MS,
-} from "../utils/tokens.js";
+import { SignAccessToken, SignRefreshToken, VerifyRefreshToken, HashToken, REFRESH_TTL_MS } from "../utils/tokens.js";
+
 async function IssueTokens(UserId) {
   const RefreshToken = SignRefreshToken(UserId);
   await RefreshTokenModel.create({
@@ -22,6 +17,7 @@ async function IssueTokens(UserId) {
   });
   return { AccessToken: SignAccessToken(UserId), RefreshToken };
 }
+
 export const AuthRouter = Router();
 AuthRouter.post("/register", AuthLimiter, validate(RegisterSchema), async (req, res) => {
   const { name, email, password } = req.body;
@@ -34,6 +30,7 @@ AuthRouter.post("/register", AuthLimiter, validate(RegisterSchema), async (req, 
   const user = await UserModel.create({ name, email, passwordhash });
   res.status(201).json({ id: user.id, name: user.name, email: user.email });
 });
+
 AuthRouter.post("/login", AuthLimiter, validate(LoginSchema), async (req, res) => {
   const { email, password } = req.body;
   const user = await UserModel.findOne({ email }).select("+passwordhash");
@@ -48,6 +45,7 @@ AuthRouter.post("/login", AuthLimiter, validate(LoginSchema), async (req, res) =
     user: { id: user.id, name: user.name, email: user.email },
   });
 });
+
 AuthRouter.post("/refresh", AuthLimiter, validate(RefreshSchema), async (req, res) => {
   const { RefreshToken } = req.body;
   let UserId;
@@ -70,10 +68,12 @@ AuthRouter.post("/refresh", AuthLimiter, validate(RefreshSchema), async (req, re
   }
   res.json(await IssueTokens(user.id));
 });
+
 AuthRouter.post("/logout", validate(RefreshSchema), async (req, res) => {
   await RefreshTokenModel.deleteOne({ tokenHash: HashToken(req.body.RefreshToken) });
   res.status(204).send();
 });
+
 AuthRouter.get("/me", RequireAuth, async (req, res) => {
   const user = await UserModel.findById(req.UserId);
   if (!user) {
